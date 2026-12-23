@@ -75,7 +75,7 @@ footer{margin-top:30px;text-align:center;font-size:12.5px;color:#59637a}
 <ol>
 <li>打开仓库的 <code>files</code> 目录，点 Add file → Upload files，把文件拖进去后提交。</li>
 <li>手机可以用 GitHub App 上传；单个文件超过 25MB 的用 git push，上限 100MB。</li>
-<li>提交后等 1 分钟左右自动部署，刷新本页就能看到。</li>
+<li>提交后 Actions 会自动重建文件清单，等 1 分钟左右刷新本页就能看到。</li>
 </ol>
 <a id="upload-link" href="#" target="_blank" rel="noopener">去仓库上传文件 →</a>
 </section>
@@ -102,7 +102,16 @@ function fmtDate(t){if(!t)return '';var d=new Date(t);if(isNaN(d))return '';func
 function encPath(p){return p.split('/').map(encodeURIComponent).join('/');}
 function dlUrl(p){return 'https://raw.githubusercontent.com/'+CFG.owner+'/'+CFG.repo+'/'+CFG.branch+'/'+encPath(p);}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-var CK='fllib:'+CFG.owner+'/'+CFG.repo+'@'+CFG.branch+'/'+CFG.dir;
+function viaStatic(){
+return fetch('files.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
+if(!r.ok)throw new Error('manifest '+r.status);
+return r.json();
+}).then(function(a){
+return (Array.isArray(a)?a:[]).filter(function(f){return f&&f.name&&f.path;}).map(function(f){
+return {name:f.name,path:f.path,size:f.size,time:f.time||null};
+});
+});
+}
 function viaJsdelivr(){
 var u='https://data.jsdelivr.com/v1/packages/gh/'+CFG.owner+'/'+CFG.repo+'@'+CFG.branch+'?structure=flat';
 return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('jsdelivr '+r.status);return r.json();}).then(function(d){
@@ -120,20 +129,20 @@ var u='https://api.github.com/repos/'+CFG.owner+'/'+CFG.repo+'/contents/'+encode
 return fetch(u).then(function(r){if(!r.ok)throw new Error('github '+r.status);return r.json();}).then(function(a){
 return (Array.isArray(a)?a:[]).filter(function(f){return f.type==='file'&&f.name.charAt(0)!=='.';}).map(function(f){return {name:f.name,path:f.path,size:f.size,time:null};});});
 }
-function load(force){
-if(!force){try{var c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<300000&&c.f){state.files=c.f;paint();return;}}catch(e){}}
-var err=null;
-viaJsdelivr().catch(function(e){err=e;return [];}).then(function(fs){
-if(fs.length){finish(fs);return;}
-return viaGithubApi().then(function(g){err=null;finish(g);}).catch(function(e){err=e;finish([]);});
-});
+function load(){
+var srcs=[viaStatic,viaJsdelivr,viaGithubApi],i=0;
+function step(){
+if(i>=srcs.length){finish([]);return;}
+var fn=srcs[i++];
+fn().then(function(fs){if(fs&&fs.length){finish(fs);}else{step();}}).catch(function(){step();});
+}
+step();
 }
 function finish(fs){
 state.files=fs;
-if(fs.length){try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),f:fs}));}catch(e){}}
 var s=document.getElementById('s-state');
-s.textContent=fs.length?'数据已同步':'读取失败，点此重试';
-if(!fs.length){s.style.cursor='pointer';s.onclick=function(){load(true);};}
+s.textContent=fs.length?'数据已同步':'什么都没有，点此重试';
+if(!fs.length){s.style.cursor='pointer';s.onclick=load;}
 paint();
 }
 function filtered(){
@@ -179,7 +188,7 @@ clearTimeout(timer);
 var v=e.target.value;
 timer=setTimeout(function(){state.q=v;paint();},120);
 });
-load(false);
+load();
 </script>
 </body>
 </html>
