@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的文件库 · 在线下载</title>
+<meta name="description" content="个人文件库，点开即下。">
+<style>
+:root{--bg:#0b0d12;--panel:rgba(255,255,255,.05);--panel2:rgba(255,255,255,.075);--line:rgba(255,255,255,.09);--txt:#e9edf5;--txt2:#98a2b8;--brand:#5b8cff;--brand2:#8b5cff;--ok:#3ddc97}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100%;padding:28px 18px 80px;color:var(--txt);font:15px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:radial-gradient(900px 520px at 10% -10%,rgba(91,140,255,.22),transparent 60%),radial-gradient(820px 520px at 95% 0%,rgba(139,92,255,.18),transparent 55%),var(--bg)}
+.wrap{max-width:960px;margin:0 auto}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.14em;color:var(--txt2);margin-bottom:14px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok)}
+h1{font-size:clamp(27px,5.2vw,40px);line-height:1.18;font-weight:800;letter-spacing:-.02em;background:linear-gradient(100deg,#fff 20%,#9fb6ff 62%,#c3a8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro{color:var(--txt2);margin-top:12px;max-width:62ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 14px;font-size:13px;color:var(--txt2)}
+.stat b{color:var(--txt);font-weight:600}
+.bar{display:flex;margin:26px 0 14px}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px;transition:.2s}
+.search:focus-within{border-color:rgba(91,140,255,.6);box-shadow:0 0 0 3px rgba(91,140,255,.14)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--txt);font:15px inherit;padding:12px 0}
+.search input::placeholder{color:#5f6a80}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--txt2);border-radius:999px;padding:7px 14px;font:13.5px inherit;cursor:pointer;white-space:nowrap;transition:.18s}
+.cat:hover{color:var(--txt);border-color:rgba(255,255,255,.2)}
+.cat.on{color:#fff;border-color:transparent;background:linear-gradient(100deg,var(--brand),var(--brand2));box-shadow:0 6px 20px -8px rgba(91,140,255,.9)}
+.cat .n{opacity:.62;margin-left:5px;font-size:12px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 16px;transition:.16s}
+.item:hover{transform:translateY(-2px);border-color:rgba(91,140,255,.42);background:var(--panel2)}
+.ico{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.meta{flex:1;min-width:0}
+.fname{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsub{font-size:12.5px;color:var(--txt2);margin-top:2px}
+.btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(91,140,255,.42);background:rgba(91,140,255,.13);color:#c9d8ff;border-radius:10px;padding:8px 14px;font-size:13.5px;text-decoration:none;font-weight:600;transition:.16s}
+.btn:hover{background:linear-gradient(100deg,var(--brand),var(--brand2));color:#fff;border-color:transparent}
+.empty{text-align:center;padding:54px 20px;color:var(--txt2);border:1px dashed var(--line);border-radius:16px}
+.empty .big{font-size:32px;display:block;margin-bottom:10px;opacity:.75}
+.loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:50px;color:var(--txt2)}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.18);border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tip{margin-top:34px;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:18px 20px}
+.tip h2{font-size:14px;margin-bottom:10px}
+.tip ol{margin:0 0 12px 18px;color:var(--txt2);font-size:13.5px}
+.tip li{margin:5px 0}
+.tip code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px;font-size:12.5px}
+.tip a{font-size:13.5px;color:#a9c2ff;text-decoration:none;border-bottom:1px dashed rgba(169,194,255,.45)}
+.tip a:hover{color:#fff}
+footer{margin-top:30px;text-align:center;font-size:12.5px;color:#59637a}
+@media(max-width:560px){body{padding:20px 14px 64px}.item{gap:11px;padding:12px 13px}.ico{width:38px;height:38px;font-size:18px}.btn{padding:7px 11px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="logo"><i class="dot"></i>MY FILE LIBRARY</div>
+<h1>我的文件库</h1>
+<p class="intro">这里是我放东西的地方：软件、脚本、文档、图片、视频，点一下就能直接下载。不用注册、没有广告、没有限速，找东西直接搜。</p>
+<div class="stats">
+<div class="stat">共 <b id="s-count">0</b> 个文件</div>
+<div class="stat">合计 <b id="s-size">0 B</b></div>
+<div class="stat" id="s-state">加载中…</div>
+</div>
+</header>
+<div class="bar">
+<label class="search"><span style="opacity:.5">🔍</span><input id="q" type="search" placeholder="搜索文件名…" autocomplete="off"></label>
+</div>
+<div class="cats" id="cats"></div>
+<div class="list" id="list"><div class="loading"><i class="spin"></i>正在读取文件列表…</div></div>
+<section class="tip">
+<h2>📤 怎么往这里加文件</h2>
+<ol>
+<li>打开仓库的 <code>files</code> 目录，点 Add file → Upload files，把文件拖进去后提交。</li>
+<li>手机可以用 GitHub App 上传；单个文件超过 25MB 的用 git push，上限 100MB。</li>
+<li>提交后等 1 分钟左右自动部署，刷新本页就能看到。</li>
+</ol>
+<a id="upload-link" href="#" target="_blank" rel="noopener">去仓库上传文件 →</a>
+</section>
+<footer>由 GitHub Pages 托管 · 文件存储于 GitHub 仓库</footer>
+</div>
+<script>
+var CFG={owner:'jchcgcf',repo:'files',branch:'main',dir:'files'};
+var CATS=[
+{id:'all',label:'全部',icon:'🗂',exts:null},
+{id:'image',label:'图片',icon:'🖼',exts:['jpg','jpeg','png','gif','webp','svg','bmp','ico','avif','heic','tiff']},
+{id:'video',label:'视频',icon:'🎬',exts:['mp4','mov','mkv','avi','webm','flv','m4v','wmv','ts']},
+{id:'audio',label:'音频',icon:'🎵',exts:['mp3','wav','flac','aac','ogg','m4a','ape']},
+{id:'doc',label:'文档',icon:'📄',exts:['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','md','csv','json','xml','epub']},
+{id:'zip',label:'压缩包',icon:'📦',exts:['zip','rar','7z','tar','gz','iso','cab']},
+{id:'app',label:'软件',icon:'⚙',exts:['exe','msi','apk','dmg','deb','rpm','appimage','bat','ps1','sh','vbs','reg']},
+{id:'other',label:'其他',icon:'📎',exts:[]}];
+var state={files:[],q:'',cat:'all'};
+document.getElementById('upload-link').href='https://github.com/'+CFG.owner+'/'+CFG.repo+'/upload/'+CFG.branch+'/'+CFG.dir;
+function extOf(n){var i=n.lastIndexOf('.');return i>-1?n.slice(i+1).toLowerCase():'';}
+function catOf(n){var e=extOf(n);if(!e)return 'other';for(var i=0;i<CATS.length;i++){var c=CATS[i];if(c.exts&&c.exts.indexOf(e)>-1)return c.id;}return 'other';}
+function iconOf(n){for(var i=0;i<CATS.length;i++){if(CATS[i].id===catOf(n))return CATS[i].icon;}return '📎';}
+function fmtSize(b){if(b===null||b===undefined||isNaN(b))return '—';if(b<1024)return b+' B';var u=['KB','MB','GB','TB'],n=b,i=-1;do{n/=1024;i++;}while(n>=1024&&i<u.length-1);return n.toFixed(n>=100?0:1)+' '+u[i];}
+function fmtDate(t){if(!t)return '';var d=new Date(t);if(isNaN(d))return '';function p(x){return x<10?'0'+x:''+x;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function encPath(p){return p.split('/').map(encodeURIComponent).join('/');}
+function dlUrl(p){return 'https://raw.githubusercontent.com/'+CFG.owner+'/'+CFG.repo+'/'+CFG.branch+'/'+encPath(p);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+var CK='fllib:'+CFG.owner+'/'+CFG.repo+'@'+CFG.branch+'/'+CFG.dir;
+function viaJsdelivr(){
+var u='https://data.jsdelivr.com/v1/packages/gh/'+CFG.owner+'/'+CFG.repo+'@'+CFG.branch+'?structure=flat';
+return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('jsdelivr '+r.status);return r.json();}).then(function(d){
+var pre='/'+CFG.dir+'/',out=[];
+(d.files||[]).forEach(function(f){
+if(f.name.indexOf(pre)!==0)return;
+var rest=f.name.slice(pre.length);
+if(!rest||rest.indexOf('/')>-1||rest.charAt(0)==='.')return;
+out.push({name:rest,path:f.name.slice(1),size:f.size,time:f.time||null});
+});
+return out;});
+}
+function viaGithubApi(){
+var u='https://api.github.com/repos/'+CFG.owner+'/'+CFG.repo+'/contents/'+encodeURIComponent(CFG.dir)+'?ref='+CFG.branch;
+return fetch(u).then(function(r){if(!r.ok)throw new Error('github '+r.status);return r.json();}).then(function(a){
+return (Array.isArray(a)?a:[]).filter(function(f){return f.type==='file'&&f.name.charAt(0)!=='.';}).map(function(f){return {name:f.name,path:f.path,size:f.size,time:null};});});
+}
+function load(force){
+if(!force){try{var c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Date.now()-c.t<300000&&c.f){state.files=c.f;paint();return;}}catch(e){}}
+var err=null;
+viaJsdelivr().catch(function(e){err=e;return [];}).then(function(fs){
+if(fs.length){finish(fs);return;}
+return viaGithubApi().then(function(g){err=null;finish(g);}).catch(function(e){err=e;finish([]);});
+});
+}
+function finish(fs){
+state.files=fs;
+if(fs.length){try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),f:fs}));}catch(e){}}
+var s=document.getElementById('s-state');
+s.textContent=fs.length?'数据已同步':'读取失败，点此重试';
+if(!fs.length){s.style.cursor='pointer';s.onclick=function(){load(true);};}
+paint();
+}
+function filtered(){
+var q=state.q.trim().toLowerCase();
+return state.files.filter(function(f){
+return (state.cat==='all'||catOf(f.name)===state.cat)&&(!q||f.name.toLowerCase().indexOf(q)>-1);
+}).sort(function(a,b){
+var ta=a.time?new Date(a.time).getTime():0,tb=b.time?new Date(b.time).getTime():0;
+if(tb!==ta)return tb-ta;
+return a.name.localeCompare(b.name,'zh');});
+}
+function paintCats(){
+var box=document.getElementById('cats'),counts={all:state.files.length};
+state.files.forEach(function(f){var c=catOf(f.name);counts[c]=(counts[c]||0)+1;});
+var html='';
+CATS.forEach(function(c){
+var n=counts[c.id]||0;
+if(c.id!=='all'&&n===0)return;
+html+='<button class="cat '+(state.cat===c.id?'on':'')+'" data-cat="'+c.id+'">'+c.icon+' '+c.label+'<span class="n">'+n+'</span></button>';
+});
+box.innerHTML=html;
+Array.prototype.forEach.call(box.querySelectorAll('.cat'),function(b){b.onclick=function(){state.cat=b.getAttribute('data-cat');paintCats();paint();};});
+}
+function paint(){
+document.getElementById('s-count').textContent=state.files.length;
+var total=0;
+state.files.forEach(function(f){total+=Number(f.size)||0;});
+document.getElementById('s-size').textContent=fmtSize(total);
+paintCats();
+var list=document.getElementById('list'),rows=filtered();
+if(!state.files.length){list.innerHTML='<div class="empty"><span class="big">📂</span>文件库里还没有文件<br>往仓库的 '+CFG.dir+' 目录上传后，这里会自动出现</div>';return;}
+if(!rows.length){list.innerHTML='<div class="empty"><span class="big">🔍</span>没有匹配的文件</div>';return;}
+list.innerHTML=rows.map(function(f){
+var isImg=catOf(f.name)==='image';
+var sub=esc(extOf(f.name)||'file').toUpperCase()+' · '+fmtSize(f.size);
+if(f.time)sub+=' · '+fmtDate(f.time);
+return '<div class="item"><div class="ico">'+iconOf(f.name)+'</div><div class="meta"><div class="fname">'+esc(f.name)+'</div><div class="fsub">'+sub+'</div></div><a class="btn" href="'+dlUrl(f.path)+'" download'+(isImg?' target="_blank" rel="noopener"':'')+'>下载 ↓</a></div>';
+}).join('');
+}
+var timer;
+document.getElementById('q').addEventListener('input',function(e){
+clearTimeout(timer);
+var v=e.target.value;
+timer=setTimeout(function(){state.q=v;paint();},120);
+});
+load(false);
+</script>
+</body>
+</html>
