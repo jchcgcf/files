@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>我的文件库 · 在线下载</title>
 <meta name="description" content="个人文件库，点开即下。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%81%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#0b0d12;--panel:rgba(255,255,255,.05);--panel2:rgba(255,255,255,.075);--line:rgba(255,255,255,.09);--txt:#e9edf5;--txt2:#98a2b8;--brand:#5b8cff;--brand2:#8b5cff;--ok:#3ddc97}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{min-height:100%;padding:28px 18px 80px;color:var(--txt);font:15px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:radial-gradient(900px 520px at 10% -10%,rgba(91,140,255,.22),transparent 60%),radial-gradient(820px 520px at 95% 0%,rgba(139,92,255,.18),transparent 55%),var(--bg)}
+html{background:var(--bg)}
+body{min-height:100vh;padding:28px 18px 80px;color:var(--txt);font:15px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:radial-gradient(900px 520px at 10% -10%,rgba(91,140,255,.22),transparent 60%),radial-gradient(820px 520px at 95% 0%,rgba(139,92,255,.18),transparent 55%),var(--bg);background-repeat:no-repeat;background-attachment:fixed}
 .wrap{max-width:960px;margin:0 auto}
 .logo{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.14em;color:var(--txt2);margin-bottom:14px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok)}
@@ -100,7 +102,7 @@ function iconOf(n){for(var i=0;i<CATS.length;i++){if(CATS[i].id===catOf(n))retur
 function fmtSize(b){if(b===null||b===undefined||isNaN(b))return '—';if(b<1024)return b+' B';var u=['KB','MB','GB','TB'],n=b,i=-1;do{n/=1024;i++;}while(n>=1024&&i<u.length-1);return n.toFixed(n>=100?0:1)+' '+u[i];}
 function fmtDate(t){if(!t)return '';var d=new Date(t);if(isNaN(d))return '';function p(x){return x<10?'0'+x:''+x;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
 function encPath(p){return p.split('/').map(encodeURIComponent).join('/');}
-function dlUrl(p){return 'https://raw.githubusercontent.com/'+CFG.owner+'/'+CFG.repo+'/'+CFG.branch+'/'+encPath(p);}
+function dlUrl(p){return encPath(p);}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function viaStatic(){
 return fetch('files.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
@@ -179,7 +181,7 @@ list.innerHTML=rows.map(function(f){
 var isImg=catOf(f.name)==='image';
 var sub=esc(extOf(f.name)||'file').toUpperCase()+' · '+fmtSize(f.size);
 if(f.time)sub+=' · '+fmtDate(f.time);
-return '<div class="item"><div class="ico">'+iconOf(f.name)+'</div><div class="meta"><div class="fname">'+esc(f.name)+'</div><div class="fsub">'+sub+'</div></div><a class="btn" href="'+dlUrl(f.path)+'" download'+(isImg?' target="_blank" rel="noopener"':'')+'>下载 ↓</a></div>';
+return '<div class="item"><div class="ico">'+iconOf(f.name)+'</div><div class="meta"><div class="fname">'+esc(f.name)+'</div><div class="fsub">'+sub+'</div></div><a class="btn" href="'+dlUrl(f.path)+'" download="'+esc(f.name)+'"'+(isImg?' target="_blank" rel="noopener"':'')+'>下载 ↓</a></div>';
 }).join('');
 }
 var timer;
